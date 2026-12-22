@@ -5,16 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>الورد اليومي</title>
 
-    <!-- أيقونة التطبيق للمتصفح و iPhone / iPad -->
+    <!-- ربط الـ Manifest لتطبيق الويب PWA -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- أيقونات التطبيق للمتصفحات وiOS -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
     <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    
+    <!-- إعدادات شاشة الهاتف كاملة -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="الورد اليومي">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0f3d2e">
-
-    <!-- Manifest مدمج عبر Data URI لظهور الأيقونة كـ Web App دون الحاجة لملف خارجي -->
-    <link id="pwa-manifest" rel="manifest">
 
     <style>
         * {
@@ -136,27 +140,12 @@
                 `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fullPdfUrl)}`;
         }
 
-        // توليد manifest ديناميكي يشير إلى icon.png في نفس المجلد
-        const iconUrl = new URL("icon.png", window.location.href).href;
-        const manifestData = {
-            name: "الورد اليومي",
-            short_name: "الورد اليومي",
-            start_url: "./",
-            display: "standalone",
-            background_color: "#0f3d2e",
-            theme_color: "#0f3d2e",
-            icons: [
-                {
-                    src: iconUrl,
-                    sizes: "512x512",
-                    type: "image/png",
-                    purpose: "any maskable"
-                }
-            ]
-        };
-
-        const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
-        document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
+        // تسجيل الـ Service Worker ليتعرف الهاتف عليه كتطبيق حقيقي
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+            .then(reg => console.log('Service Worker Registered!', reg))
+            .catch(err => console.log('Service Worker Failed!', err));
+        }
     </script>
 
 </body>
