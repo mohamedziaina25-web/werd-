@@ -2,8 +2,20 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>عرض الملف</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>الورد اليومي</title>
+
+    <!-- أيقونة التطبيق للمتصفح و iPhone / iPad -->
+    <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="الورد اليومي">
+    <meta name="theme-color" content="#0f3d2e">
+
+    <!-- Manifest مدمج عبر Data URI لظهور الأيقونة كـ Web App دون الحاجة لملف خارجي -->
+    <link id="pwa-manifest" rel="manifest">
+
     <style>
         * {
             margin: 0;
@@ -15,63 +27,72 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background-color: #1e1e1e;
+            background-color: #0f3d2e;
             font-family: system-ui, -apple-system, sans-serif;
         }
 
-        /* شريط علوي بسيط */
         .top-bar {
-            height: 50px;
-            background-color: #111;
-            color: #fff;
+            height: 54px;
+            background-color: #0b2c21;
+            color: #f4e7c5;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 16px;
-            border-bottom: 1px solid #333;
+            padding: 0 14px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+            gap: 10px;
         }
 
-        .top-bar .title {
-            font-size: 14px;
-            font-weight: 600;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand img {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+        }
+
+        .brand .title {
+            font-size: 15px;
+            font-weight: 700;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .top-bar .actions {
+        .actions {
             display: flex;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         .btn {
-            background-color: #2563eb;
-            color: #fff;
+            background-color: #c59b27;
+            color: #0b2c21;
             text-decoration: none;
             padding: 6px 12px;
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 13px;
-            font-weight: 500;
-            transition: background 0.2s;
+            font-weight: 700;
             white-space: nowrap;
         }
 
-        .btn:hover {
-            background-color: #1d4ed8;
-        }
-
         .btn-secondary {
-            background-color: #374151;
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-weight: 500;
         }
 
-        .btn-secondary:hover {
-            background-color: #4b5563;
-        }
-
-        /* حاوية الـ PDF */
         .pdf-container {
             width: 100%;
-            height: calc(100vh - 50px);
+            height: calc(100dvh - 54px);
             position: relative;
         }
 
@@ -80,52 +101,62 @@
             height: 100%;
             border: none;
             display: block;
-        }
-
-        /* رسالة بديلة في حال لم يدعم المتصفح العرض المباشر */
-        .fallback {
-            display: none;
-            height: 100%;
-            color: #fff;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 20px;
-            gap: 15px;
+            background-color: #1e1e1e;
         }
     </style>
 </head>
 <body>
 
-    <div class="top-bar">
-        <div class="title">عرض المستند</div>
+    <header class="top-bar">
+        <div class="brand">
+            <img src="icon.png" alt="شعار الورد اليومي">
+            <span class="title">الورد اليومي</span>
+        </div>
         <div class="actions">
-            <a href="file.pdf" target="_blank" class="btn btn-secondary">فتح كامل</a>
+            <a href="file.pdf" target="_blank" rel="noopener" class="btn btn-secondary">فتح كامل</a>
             <a href="file.pdf" download class="btn">تحميل PDF</a>
         </div>
-    </div>
+    </header>
 
-    <div class="pdf-container">
-        <!-- ملاحظة: غيّر file.pdf إلى اسم ملفك -->
-        <iframe 
+    <main class="pdf-container">
+        <iframe
             id="pdfFrame"
-            src="file.pdf#toolbar=1&navpanes=0&scrollbar=1&view=FitH" 
-            title="PDF Viewer">
+            src="file.pdf#toolbar=1&navpanes=0&scrollbar=1&view=FitH"
+            title="الورد اليومي PDF">
         </iframe>
-    </div>
+    </main>
 
     <script>
-        // تنبيه بسيط للهواتف: بعض متصفحات الجوال لا تعرض الـ PDF داخل iframe
-        // لذلك نستخدم عارض Google Docs كخطة بديلة تلقائية على الهواتف
+        const pdfFile = "file.pdf";
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        const pdfFile = "file.pdf"; // غيّر الاسم هنا أيضاً إذا غيّرت اسم الملف
 
         if (isMobile) {
-            const fullUrl = new URL(pdfFile, window.location.href).href;
-            document.getElementById('pdfFrame').src = 
-                `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fullUrl)}`;
+            const fullPdfUrl = new URL(pdfFile, window.location.href).href;
+            document.getElementById("pdfFrame").src =
+                `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fullPdfUrl)}`;
         }
+
+        // توليد manifest ديناميكي يشير إلى icon.png في نفس المجلد
+        const iconUrl = new URL("icon.png", window.location.href).href;
+        const manifestData = {
+            name: "الورد اليومي",
+            short_name: "الورد اليومي",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#0f3d2e",
+            theme_color: "#0f3d2e",
+            icons: [
+                {
+                    src: iconUrl,
+                    sizes: "512x512",
+                    type: "image/png",
+                    purpose: "any maskable"
+                }
+            ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+        document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
     </script>
 
 </body>
