@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عرض الملف</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #1e1e1e;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* شريط علوي بسيط */
+        .top-bar {
+            height: 50px;
+            background-color: #111;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid #333;
+        }
+
+        .top-bar .title {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .top-bar .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            background-color: #2563eb;
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        /* حاوية الـ PDF */
+        .pdf-container {
+            width: 100%;
+            height: calc(100vh - 50px);
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* رسالة بديلة في حال لم يدعم المتصفح العرض المباشر */
+        .fallback {
+            display: none;
+            height: 100%;
+            color: #fff;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="title">عرض المستند</div>
+        <div class="actions">
+            <a href="file.pdf" target="_blank" class="btn btn-secondary">فتح كامل</a>
+            <a href="file.pdf" download class="btn">تحميل PDF</a>
+        </div>
+    </div>
+
+    <div class="pdf-container">
+        <!-- ملاحظة: غيّر file.pdf إلى اسم ملفك -->
+        <iframe 
+            id="pdfFrame"
+            src="file.pdf#toolbar=1&navpanes=0&scrollbar=1&view=FitH" 
+            title="PDF Viewer">
+        </iframe>
+    </div>
+
+    <script>
+        // تنبيه بسيط للهواتف: بعض متصفحات الجوال لا تعرض الـ PDF داخل iframe
+        // لذلك نستخدم عارض Google Docs كخطة بديلة تلقائية على الهواتف
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        const pdfFile = "file.pdf"; // غيّر الاسم هنا أيضاً إذا غيّرت اسم الملف
+
+        if (isMobile) {
+            const fullUrl = new URL(pdfFile, window.location.href).href;
+            document.getElementById('pdfFrame').src = 
+                `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fullUrl)}`;
+        }
+    </script>
+
+</body>
+</html>
